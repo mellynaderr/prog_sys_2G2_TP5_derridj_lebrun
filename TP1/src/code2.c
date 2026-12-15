@@ -4,21 +4,29 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include "code2.h"
 
 #define WELCOME_MSG "Bienvenue dans le Shell ENSEA.\nPour quitter, tapez 'exit'.\n"
 #define PROMPT "enseash % "
-#define CMD_BUF_SIZE 1024
+#define CMD_BUF_SIZE 1024 
 
 
-/* This first part is the same as code1.c */
+/* This first part is the same as code1.c, check out NEW PART */
 
-/* message of welcome */
+/* Description :
+-Display the initial welcome  " Bienvenue dans le Shell ENSEA"
+*/
 static void display_welcome(void) {
     size_t len = strnlen(WELCOME_MSG, sizeof(WELCOME_MSG));
     (void)write(STDOUT_FILENO, WELCOME_MSG, len);
 }
 
-/* Display  shell prompt */
+
+/*
+-Description : Display a classic prompt 
+- Input parameters : nothing /tableflip/ 
+- Output parameters : nothing /tablflip/ BUT this fonction write on the shell the prompt that has been played such as enseash % 
+*/
 static void display_prompt(void) {
     size_t len = strnlen(PROMPT, sizeof(PROMPT));
     (void)write(STDOUT_FILENO, PROMPT, len);
@@ -26,20 +34,21 @@ static void display_prompt(void) {
 
 
 
+/* NEW PART OF THE CODE !!!!! */
 
 
+/*
+- Description : read the command line typed by the user 
+- Input parameters :
+    char* buf  : buffer that contains the char displayed by the user
+    size_t size: size of what has been displayed 
+- Output parameters : 
+    ssize_t bytez_read : return the size of the bytes read 
+*/
 
-
-
-
-/* New part of the code  ! */
-
-
-/* Read a command line from the user    */
 static ssize_t read_command(char* buf, size_t size) {
     /* contains what the user types on the shell */
     ssize_t bytes_read = read(STDIN_FILENO, buf, size - 1);
-
 
     /* nothing has been written :c  */
     if (bytes_read <= 0) {
@@ -60,7 +69,13 @@ static ssize_t read_command(char* buf, size_t size) {
 
 
 
-/* Execute a  command (without arguments)*/
+/*
+- Descitpion :  Execute a  command (without arguments)
+- Input parameters : 
+    const char* cmd : the command 
+- Output parameters : 
+    actually nothing because it's a void but display the command on the shell 
+*/
 static void execute_simple_command(const char* cmd) {
     
     /* copy the shell*/
@@ -84,39 +99,6 @@ static void execute_simple_command(const char* cmd) {
     if (wait(NULL) < 0) {
         perror("wait");
     }
-}
-
-
-
-
-
-int main(void) {
-    char cmd[CMD_BUF_SIZE];
-
-    display_welcome();
-
-    while (1) {
-        display_prompt();
-
-        /* read what the user typed*/
-        ssize_t bytes_read = read_command(cmd, sizeof(cmd));
-        if (bytes_read < 0) {
-            perror("read");
-            break;
-        }
-        if (bytes_read == 0) {
-            /* End of file */
-            break;
-        }
-        
-
-        if (strnlen(cmd, sizeof(cmd)) > 0) {
-            execute_simple_command(cmd);
-        }
-    }
-
-    return EXIT_SUCCESS;
-
 }
 
 
